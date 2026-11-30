@@ -32,3 +32,10 @@ The trade-off is strictness versus presentation flexibility. Numeric fields are 
 A TXT record is a sequence of character-strings, not one string. Each chunk is limited to 255 bytes, and a long value must be split by the caller. `validate_txt(["a" * 256])` raises, while `validate_txt(["a" * 255, "b"])` passes. The library does not split for you, because the split points are part of the record's identity and silently re-chunking would change the rdata.
 
 Similarly, an MX or SRV target of `"."` is accepted as the RFC 7505 / RFC 2782 null target, but any other single dot, and the empty string, are rejected.
+
+## Design notes
+
+The window stores values eagerly rather than keeping running aggregates. Running
+sums drift with floating point over long streams, and recomputing from a small
+buffer is cheap enough that the drift is not worth the speed.
+
